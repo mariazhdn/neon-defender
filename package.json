@@ -1,6 +1,6 @@
 {
   "name": "neon-defender",
-  "version": "3.1.1",
+  "version": "1.0.0",
   "description": "Neon Defender — браузерний аркадний 2D-шутер із видом зверху на HTML5 Canvas",
   "private": true,
   "scripts": {
