@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Defender</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/env-config.js"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/entities.js"></script>
+  <script defer src="js/world.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <canvas id="game-canvas" width="960" height="640" aria-label="Ігрове поле Neon Defender"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-group">
+        <div class="hud-badge">
+          <span class="hud-label">HP</span>
+          <div id="hud-hp" class="hp-wrap"></div>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">Очки</span>
+          <span id="hud-score">0</span>
+        </div>
+        <div id="hud-combo" class="hud-badge hud-badge--combo hidden">
+          <span>Комбо</span>
+          <span id="hud-combo-value">x1</span>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">Вороги</span>
+          <span id="hud-kills">0</span>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">Сектор</span>
+          <span id="hud-sector">1</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div id="hud-double-shot" class="hud-badge hud-badge--bonus hidden">
+          <span>2X</span>
+          <span id="hud-double-shot-timer">5.0s</span>
+        </div>
+        <div id="hud-triple-shot" class="hud-badge hud-badge--triple hidden">
+          <span>3X</span>
+          <span id="hud-triple-shot-timer">5.0s</span>
+        </div>
+        <div id="hud-shield" class="hud-badge hud-badge--shield hidden">
+          <span>Щит</span>
+          <span id="hud-shield-charges">0</span>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">Рекорд</span>
+          <span id="hud-high-score">0</span>
+        </div>
+        <button id="btn-hud-mode" class="hud-btn" type="button">Корабель (M)</button>
+        <button id="btn-sound" class="hud-btn" type="button">Звук: Увімк.</button>
+        <button id="btn-pause" class="hud-btn" type="button">Пауза (P)</button>
+      </div>
+    </div>
+
+    <!-- Start Screen -->
+    <section id="start-screen" class="overlay" aria-labelledby="start-title">
+      <div class="panel panel--wide">
+        <p class="panel-eyebrow">Ітерації 1–3 • v3.1.1 Ultra</p>
+        <h1 id="start-title" class="panel-title">Neon Defender</h1>
+        <p class="panel-subtitle">
+          Хвилі ворогів і боси, комбо-множники, безперервні сектори та перешкоди.
+          Рекорд: <strong id="start-high-score">0</strong> • Макс. сектор: <strong id="start-best-sector">1</strong>
+        </p>
+
+        <div class="config-block">
+          <div class="config-label">Режим платформи:</div>
+          <div class="chip-row">
+            <button id="btn-mode-ship" class="chip-btn chip-btn--active" type="button">Корабель (WASD)</button>
+            <button id="btn-mode-turret" class="chip-btn" type="button">Турель (Приціл)</button>
+          </div>
+        </div>
+
+        <div class="config-block">
+          <div class="config-label">Скін та трасери:</div>
+          <div id="skin-selector" class="chip-row"></div>
+        </div>
+
+        <div class="controls-list">
+          <div><kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd> — рух корабля або поворот турелі</div>
+          <div><kbd>Space</kbd> / <kbd>Клік миші</kbd> — стрільба (у турелі прицілювання курсором)</div>
+          <div><kbd>M</kbd> — зміна режиму • <kbd>Esc</kbd> / <kbd>P</kbd> — пауза</div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-play" class="btn btn-primary" type="button">Грати</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="pause-screen" class="overlay hidden" aria-labelledby="pause-title">
+      <div class="panel">
+        <p class="panel-eyebrow" id="hud-title">Neon Defender</p>
+        <h2 id="pause-title" class="panel-title">Пауза</h2>
+        <p class="panel-subtitle">Ігровий цикл, генерацію секторів і таймери зупинено.</p>
+        <div class="controls-list">
+          <div><kbd>WASD</kbd> / <kbd>Стрілки</kbd> — рух / поворот • <kbd>Space</kbd> / <kbd>Клік</kbd> — вогонь</div>
+          <div><kbd>M</kbd> — перемкнути Корабель / Турель • <kbd>Esc</kbd> / <kbd>P</kbd> — продовжити</div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-resume" class="btn btn-primary" type="button">Продовжити</button>
+          <button id="btn-pause-sound" class="btn btn-secondary" type="button">Звук: Увімк.</button>
+          <button id="btn-pause-restart" class="btn btn-secondary" type="button">Почати заново</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section id="gameover-screen" class="overlay hidden" aria-labelledby="gameover-title">
+      <div class="panel panel--wide">
+        <span id="gameover-new-record" class="record-pill hidden">Новий рекорд!</span>
+        <h2 id="gameover-title" class="panel-title">Game Over</h2>
+        <div class="stats-grid stats-grid--4">
+          <div class="stat-card">
+            <span class="stat-card-label">Рахунок</span>
+            <span id="gameover-score" class="stat-card-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card-label">Знищено</span>
+            <span id="gameover-kills" class="stat-card-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card-label">Сектор</span>
+            <span id="gameover-sector" class="stat-card-value">1</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card-label">High Score</span>
+            <span id="gameover-high-score" class="stat-card-value">0</span>
+          </div>
+        </div>
+
+        <div class="leaderboard-box">
+          <div class="config-label">Таблиця рекордів:</div>
+          <ol id="gameover-leaderboard" class="leaderboard-list"></ol>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-restart" class="btn btn-primary" type="button">Почати заново</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
